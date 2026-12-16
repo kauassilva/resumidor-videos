@@ -1,10 +1,13 @@
 from datetime import date
 import os
 from pathlib import Path
+import re
 import sys
+import unicodedata
 from urllib.parse import parse_qs, urlparse
 from dotenv import load_dotenv
 from google import genai
+import requests
 from youtube_transcript_api import YouTubeTranscriptApi
 
 def extrair_id_video(url: str) -> str:
@@ -74,11 +77,36 @@ def gerar_anotacoes(transcricao: str) -> str:
     return texto_resposta
 
 
-def salvar_anotacoes(anotacoes: str, video_id: str) -> Path:
-    """Salva as anotações em anotacoes/AAAA-MM-DD-<id-do-video>.md."""
+def buscar_titulo_video(url: str) -> str:
+    """Busca o título do vídeo via oEmbed do YouTube. Sem chave de API."""
+    resposta = requests.get("https://www.youtube.com/oembed", params={"url": url, "format": "json"}, timeout=10,)
+    resposta.raise_for_status()
+    return resposta.json()["title"]
+
+
+def slugificar(texto: str, tamanho_maximo: int = 60) -> str:
+    """Converte um título em nome de arquivo seguro."""
+    # Remove acentos: "anotações" -> "anotacoes"
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = texto.encode("ascii", "ignore").decode("ascii")
+    texto = texto.lower()
+    # Tudo que não for letra, número ou hífen vira hífen
+    texto = re.sub(r"[^a-z0-9]+", "-", texto)
+    texto = texto.strip("-")
+    
+    # Limita o tamanho sem cortar no meio de uma palavra
+    if len(texto) > tamanho_maximo:
+        texto = texto[:tamanho_maximo].rsplit("-", 1)[0]
+
+    return texto or "video"
+
+
+def salvar_anotacoes(anotacoes: str, video_id: str, titulo: str) -> Path:
+    """Salva as anotações em anotacoes/AAAA-MM-DD-<slug-do-titulo>-<id-do-video>.md."""
     pasta = Path("anotacoes")
     pasta.mkdir(exist_ok=True)
-    caminho = pasta / f"{date.today().isoformat()}-{video_id}.md"
+    nome = f"{date.today().isoformat()}-{slugificar(titulo)}-{video_id}.md"
+    caminho = pasta / nome
     caminho.write_text(anotacoes, encoding="utf-8")
     return caminho
 
@@ -100,7 +128,14 @@ def main() -> None:
 
     print("Gerando anotações com IA, aguarde...")
     anotacoes = gerar_anotacoes(texto)
-    caminho = salvar_anotacoes(anotacoes, video_id)
+
+    try:
+        titulo = buscar_titulo_video(url)
+    except Exception:
+        titulo = "video-sem-titulo"
+
+    cabecalho = f"# {titulo}\n\nFonte: {url}\n\n"
+    caminho = salvar_anotacoes(cabecalho + anotacoes, video_id, titulo)
     print(f"Anotações salvas em: {caminho}")
 
 if __name__ == "__main__":
