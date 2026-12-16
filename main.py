@@ -49,20 +49,42 @@ def gerar_anotacoes(transcricao: str) -> str:
     
     prompt = f"""
     Você é um assistente de estudos para um engenheiro de software brasileiro.
-    A partir da transcrição abaixo, de um vídeo sobre tecnologia/IA,
-    gere anotações em português brasileiro, neste formato exato:
+    A partir da transcrição abaixo, de um vídeo sobre tecnologia/IA, gere
+    anotações detalhadas em português brasileiro, neste formato exato:
 
     ## Resumo
-    (3 a 5 frases sobre o que o vídeo ensina)
+    (Um parágrafo com a ideia central, seguido de 3 a 5 tópicos com o
+    essencial: o problema, a solução apresentada e a conclusão do vídeo.)
 
-    ## Pontos principais
-    (lista com os conceitos e ideias mais importantes)
+    ## Desenvolvimento
+    (Explique os conceitos na ordem em que o vídeo apresenta, com
+    subtítulos quando fizer sentido. Preserve os números, exemplos e
+    casos citados — valores, porcentagens, comparações e nomes de
+    empresas/ferramentas. Não invente dados que não estejam na transcrição;
+    se algo não foi dito, não complete.)
+
+    ## Resultados e testes
+    (Se o vídeo mostrar testes, medições ou comparações, organize os
+    resultados aqui, em tabela Markdown quando houver números comparáveis.
+    Se não houver testes, escreva apenas: "O vídeo não apresentou testes.")
+
+    ## Quando vale a pena / quando não vale
+    (Se o vídeo discutir condições de uso, vantagens e limitações,
+    liste-as aqui. Se não discutir, omita esta seção.)
 
     ## O que vale testar na prática
-    (lista de coisas concretas para experimentar)
+    (Lista de coisas concretas para experimentar, baseadas no conteúdo
+    do vídeo.)
 
     ## Dúvidas para pesquisar depois
-    (lista de termos ou assuntos para aprofundar)
+    (Termos ou assuntos citados que merecem aprofundamento.)
+
+    Regras:
+    - Use apenas informações da transcrição. Não invente números, nomes
+    ou conclusões.
+    - Preserve os números exatamente como citados.
+    - Escreva de forma clara e direta, como anotações de estudo de um
+    engenheiro, não como texto de marketing.
 
     Transcrição:
     {transcricao}
