@@ -1,5 +1,8 @@
+import os
 import sys
 from urllib.parse import parse_qs, urlparse
+from dotenv import load_dotenv
+from google import genai
 from youtube_transcript_api import YouTubeTranscriptApi
 
 def extrair_id_video(url: str) -> str:
@@ -29,6 +32,46 @@ def baixar_transcricao(video_id: str) -> str:
     return " ".join(trecho.text for trecho in transcricao)
 
 
+def gerar_anotacoes(transcricao: str) -> str:
+    """Manda a transcrição para o Gemini e recebe anotações de estudo."""
+    load_dotenv()
+    chave = os.getenv("GEMINI_API_KEY")
+
+    if not chave:
+        raise RuntimeError("GEMINI_API_KEY não encontrada no arquivo .env")
+
+    cliente = genai.Client(api_key=chave)
+    
+    prompt = f"""
+    Você é um assistente de estudos para um engenheiro de software brasileiro.
+    A partir da transcrição abaixo, de um vídeo sobre tecnologia/IA,
+    gere anotações em português brasileiro, neste formato exato:
+
+    ## Resumo
+    (3 a 5 frases sobre o que o vídeo ensina)
+
+    ## Pontos principais
+    (lista com os conceitos e ideias mais importantes)
+
+    ## O que vale testar na prática
+    (lista de coisas concretas para experimentar)
+
+    ## Dúvidas para pesquisar depois
+    (lista de termos ou assuntos para aprofundar)
+
+    Transcrição:
+    {transcricao}
+    """
+
+    resposta = cliente.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt,)
+    texto_resposta = resposta.text
+
+    if texto_resposta is None:
+        raise RuntimeError("O Gemini não retornou texto.")
+    
+    return texto_resposta
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         print("Uso: python main.py <url-do-video>")
@@ -44,8 +87,11 @@ def main() -> None:
         print("Confira se o link está certo e se o vídeo tem legendas.")
         sys.exit(1)
 
-    print(f"Transcrição do vídeo {video_id} ({len(texto)} caracteres):\n")
-    print(texto[:2000]) # mostra só o começo, para conferir
+    # print(f"Transcrição do vídeo {video_id} ({len(texto)} caracteres):\n")
+    # print(texto[:2000]) # mostra só o começo, para conferir
+    print("Gerando anotações com IA, aguarde...")
+    anotacoes = gerar_anotacoes(texto)
+    print(anotacoes)
 
 if __name__ == "__main__":
     main()
