@@ -58,10 +58,10 @@ def gerar_anotacoes(transcricao: str) -> str:
 
     ## Desenvolvimento
     (Explique os conceitos na ordem em que o vídeo apresenta, com
-    subtítulos quando fizer sentido. Preserve os números, exemplos e
-    casos citados — valores, porcentagens, comparações e nomes de
-    empresas/ferramentas. Não invente dados que não estejam na transcrição;
-    se algo não foi dito, não complete.)
+    subtítulos quando fizer sentido. Preserve números, exemplos, casos,
+    detalhes técnicos e citações relevantes. Quando houver alternativas
+    comparadas, explique os trade-offs de cada uma. Não invente dados
+    que não estejam na transcrição.)
 
     ## Resultados e testes
     (Se o vídeo mostrar testes, medições ou comparações, organize os
@@ -85,6 +85,21 @@ def gerar_anotacoes(transcricao: str) -> str:
     - Preserve os números exatamente como citados.
     - Escreva de forma clara e direta, como anotações de estudo de um
     engenheiro, não como texto de marketing.
+    - Quando o vídeo comparar alternativas ou soluções, explique o
+    trade-off de cada uma: por que a escolhida ganhou e por que as
+    outras perderam ou ficaram para depois. Não liste só a vencedora.
+    - Preserve detalhes técnicos concretos citados: nomes de comandos,
+    funções, ferramentas, mensagens e trechos de código, exatamente
+    como aparecem na transcrição. Se um nome estiver ambíguo na
+    transcrição, reproduza como ouvido, sem corrigir por conta própria.
+    - Inclua citações curtas e relevantes do vídeo quando elas resumirem
+    o problema, a ideia central ou uma conclusão — entre aspas, sem
+    inventar falas.
+    - Preserve o contexto completo dos fatos: quem fez, onde, em quanto
+    tempo e em que quantidade (ex.: "2.000 PRs em um mês", não só
+    "2.000 PRs").
+    - Explique o porquê das decisões mostradas no vídeo, não só o quê:
+    o racional por trás de cada escolha é parte do aprendizado.
 
     Transcrição:
     {transcricao}
@@ -99,11 +114,12 @@ def gerar_anotacoes(transcricao: str) -> str:
     return texto_resposta
 
 
-def buscar_titulo_video(url: str) -> str:
-    """Busca o título do vídeo via oEmbed do YouTube. Sem chave de API."""
+def buscar_info_video(url: str) -> tuple[str, str]:
+    """Busca título e canal do vídeo via oEmbed do YouTube."""
     resposta = requests.get("https://www.youtube.com/oembed", params={"url": url, "format": "json"}, timeout=10,)
     resposta.raise_for_status()
-    return resposta.json()["title"]
+    dados = resposta.json()
+    return dados["title"], dados.get("author_name", "Desconhecido")
 
 
 def slugificar(texto: str, tamanho_maximo: int = 60) -> str:
@@ -152,11 +168,17 @@ def main() -> None:
     anotacoes = gerar_anotacoes(texto)
 
     try:
-        titulo = buscar_titulo_video(url)
+        titulo, canal = buscar_info_video(url)
     except Exception:
-        titulo = "video-sem-titulo"
+        titulo, canal = "video-sem-titulo", "Desconhecido"
 
-    cabecalho = f"# {titulo}\n\nFonte: {url}\n\n"
+    cabecalho = (
+        f"# {titulo}\n\n"
+        f"Autor: {canal}\n\n"
+        f"Data da anotação: {date.today().strftime('%d/%m/%Y')}\n\n"
+        f"Link: {url}\n\n"
+    )
+
     caminho = salvar_anotacoes(cabecalho + anotacoes, video_id, titulo)
     print(f"Anotações salvas em: {caminho}")
 
