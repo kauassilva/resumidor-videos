@@ -1,4 +1,6 @@
+from datetime import date
 import os
+from pathlib import Path
 import sys
 from urllib.parse import parse_qs, urlparse
 from dotenv import load_dotenv
@@ -72,6 +74,15 @@ def gerar_anotacoes(transcricao: str) -> str:
     return texto_resposta
 
 
+def salvar_anotacoes(anotacoes: str, video_id: str) -> Path:
+    """Salva as anotações em anotacoes/AAAA-MM-DD-<id-do-video>.md."""
+    pasta = Path("anotacoes")
+    pasta.mkdir(exist_ok=True)
+    caminho = pasta / f"{date.today().isoformat()}-{video_id}.md"
+    caminho.write_text(anotacoes, encoding="utf-8")
+    return caminho
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         print("Uso: python main.py <url-do-video>")
@@ -87,11 +98,10 @@ def main() -> None:
         print("Confira se o link está certo e se o vídeo tem legendas.")
         sys.exit(1)
 
-    # print(f"Transcrição do vídeo {video_id} ({len(texto)} caracteres):\n")
-    # print(texto[:2000]) # mostra só o começo, para conferir
     print("Gerando anotações com IA, aguarde...")
     anotacoes = gerar_anotacoes(texto)
-    print(anotacoes)
+    caminho = salvar_anotacoes(anotacoes, video_id)
+    print(f"Anotações salvas em: {caminho}")
 
 if __name__ == "__main__":
     main()
