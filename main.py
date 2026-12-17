@@ -56,12 +56,22 @@ def gerar_anotacoes(transcricao: str) -> str:
     (Um parágrafo com a ideia central, seguido de 3 a 5 tópicos com o
     essencial: o problema, a solução apresentada e a conclusão do vídeo.)
 
-    ## Desenvolvimento
-    (Explique os conceitos na ordem em que o vídeo apresenta, com
-    subtítulos quando fizer sentido. Preserve números, exemplos, casos,
-    detalhes técnicos e citações relevantes. Quando houver alternativas
-    comparadas, explique os trade-offs de cada uma. Não invente dados
-    que não estejam na transcrição.)
+    Depois do Resumo, organize o conteúdo principal do vídeo em
+    seções com títulos próprios (## Título da seção), criados a
+    partir do assunto de cada parte, como um índice de livro.
+    Cada título deve descrever o que aquela parte ensina — por
+    exemplo “O que é o Code Mode”, “Como funciona a verificação”
+    ou “O fluxo de trabalho passo a passo”.
+    >
+    Regras para as seções de conteúdo:
+    - NÃO use títulos genéricos como “Desenvolvimento”,
+    “Conteúdo principal”, “Introdução”, “Parte 1” ou “Detalhes”.
+    - Crie quantas seções o conteúdo pedir, na ordem do vídeo.
+    - Preserve números, exemplos, detalhes técnicos, nomes de
+    comandos e ferramentas, trade-offs e citações relevantes,
+    exatamente como aparecem no vídeo.
+    - Não invente dados: se um número ou nome não estiver claro
+    na transcrição, sinalize a dúvida em vez de chutar.
 
     ## Resultados e testes
     (Se o vídeo mostrar testes, medições ou comparações, organize os
