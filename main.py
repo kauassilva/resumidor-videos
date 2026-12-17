@@ -49,8 +49,8 @@ def gerar_anotacoes(transcricao: str) -> str:
     
     prompt = f"""
     Você é um assistente de estudos para um engenheiro de software brasileiro.
-    A partir da transcrição abaixo, de um vídeo sobre tecnologia/IA, gere
-    anotações detalhadas em português brasileiro, neste formato exato:
+    A partir da transcrição abaixo, de um vídeo sobre tecnologia/IA
+    gere anotações detalhadas em português brasileiro, neste formato:
 
     ## Resumo
     (Um parágrafo com a ideia central, seguido de 3 a 5 tópicos com o
@@ -60,34 +60,41 @@ def gerar_anotacoes(transcricao: str) -> str:
     seções com títulos próprios (## Título da seção), criados a
     partir do assunto de cada parte, como um índice de livro.
     Cada título deve descrever o que aquela parte ensina — por
-    exemplo “O que é o Code Mode”, “Como funciona a verificação”
-    ou “O fluxo de trabalho passo a passo”.
-    >
+    exemplo "O que é o Code Mode", "Como funciona a verificação"
+    ou "O fluxo de trabalho passo a passo".
+
     Regras para as seções de conteúdo:
-    - NÃO use títulos genéricos como “Desenvolvimento”,
-    “Conteúdo principal”, “Introdução”, “Parte 1” ou “Detalhes”.
+    - NÃO use títulos genéricos como "Desenvolvimento",
+    "Conteúdo principal", "Introdução", "Parte 1" ou "Detalhes".
     - Crie quantas seções o conteúdo pedir, na ordem do vídeo.
     - Preserve números, exemplos, detalhes técnicos, nomes de
     comandos e ferramentas, trade-offs e citações relevantes,
     exatamente como aparecem no vídeo.
     - Não invente dados: se um número ou nome não estiver claro
     na transcrição, sinalize a dúvida em vez de chutar.
+    
+    Depois das seções de conteúdo, inclua as seções de fechamento
+    abaixo, nesta ordem:
 
     ## Resultados e testes
-    (Se o vídeo mostrar testes, medições ou comparações, organize os
-    resultados aqui, em tabela Markdown quando houver números comparáveis.
-    Se não houver testes, escreva apenas: "O vídeo não apresentou testes.")
+    (Inclua esta seção APENAS se o vídeo apresentar testes, medições,
+    benchmarks ou resultados concretos. Organize os resultados em
+    tabela Markdown quando houver números comparáveis. Se o vídeo
+    não apresentar nada disso, omita a seção por completo — não
+    escreva que não há testes.)
 
     ## Quando vale a pena / quando não vale
-    (Se o vídeo discutir condições de uso, vantagens e limitações,
-    liste-as aqui. Se não discutir, omita esta seção.)
+    (Inclua esta seção APENAS se o vídeo discutir condições de uso,
+    vantagens, limitações ou trade-offs. Se o vídeo não discutir
+    nada disso, omita a seção por completo.)
 
     ## O que vale testar na prática
     (Lista de coisas concretas para experimentar, baseadas no conteúdo
-    do vídeo.)
+    do vídeo. Esta seção é sempre incluída.)
 
     ## Dúvidas para pesquisar depois
-    (Termos ou assuntos citados que merecem aprofundamento.)
+    (Termos ou assuntos citados que merecem aprofundamento. Esta
+    seção é sempre incluída.)
 
     Regras:
     - Use apenas informações da transcrição. Não invente números, nomes
